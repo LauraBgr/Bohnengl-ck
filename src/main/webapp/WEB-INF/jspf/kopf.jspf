@@ -1,0 +1,82 @@
+<%-- =====================================================================
+     kopf.jspf – gemeinsamer Seitenkopf für ALLE Seiten.
+     .jspf = JSP-Fragment. Es wird in jede Seite mit
+       <%@ include file="/WEB-INF/jspf/kopf.jspf" %>
+     eingefügt. Vorteil: Navigation und <head> stehen nur EINMAL im Projekt.
+     Ändert man hier etwas, ändert es sich auf allen Seiten.
+
+     Der Ordner WEB-INF ist von außen nicht aufrufbar – das Fragment kann man
+     also nicht direkt im Browser öffnen, nur über die Seiten.
+
+     Erwartet zwei Variablen, die jede Seite vorher mit <c:set> setzt:
+       titel = Text für den Browser-Tab
+       seite = Kürzel der Seite, damit der passende Menüpunkt "aktiv" wird
+     ===================================================================== --%>
+<%-- JSP-Kommentare wie dieser (mit Prozentzeichen) erscheinen NICHT im HTML, das der Browser bekommt.
+     HTML-Kommentare (<!-- -->) dagegen schon. --%>
+
+<%-- jsp:useBean erzeugt ein Objekt der Java-Klasse Sortiment (oder holt das vorhandene).
+     scope="application" = ein gemeinsames Objekt für alle Besucher, solange der Server läuft.
+     Danach ist es in der EL als ${sortiment} verfügbar. --%>
+<jsp:useBean id="sortiment" class="de.bohnenglueck.model.Sortiment" scope="application" />
+<%-- Die DAO-Klassen lesen und schreiben die MySQL-Datenbank (Paket de.bohnenglueck.db).
+     Auch sie gibt es nur einmal für alle Besucher (scope="application"). Beispiel: ${produkte.alle} --%>
+<jsp:useBean id="produkte" class="de.bohnenglueck.db.ProduktDao" scope="application" />
+<jsp:useBean id="workshops" class="de.bohnenglueck.db.WorkshopDao" scope="application" />
+<jsp:useBean id="bewertungen" class="de.bohnenglueck.db.BewertungDao" scope="application" />
+<jsp:useBean id="buchungen" class="de.bohnenglueck.db.BuchungDao" scope="application" />
+<jsp:useBean id="bestellungen" class="de.bohnenglueck.db.BestellungDao" scope="application" />
+<jsp:useBean id="wunschliste" class="de.bohnenglueck.db.WunschlisteDao" scope="application" />
+<jsp:useBean id="reservierungen" class="de.bohnenglueck.db.ReservierungDao" scope="application" />
+<%-- Alle Preise und Zahlen im deutschen Format ausgeben (12,90 € statt 12.90).
+     Die festen Texte der Seiten stehen gesammelt in texte.properties; <fmt:message key="…"/> holt sie dort ab. --%>
+<fmt:setLocale value="de_DE" />
+<fmt:setBundle basename="texte" />
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%-- ${titel} ist Expression Language (EL): Hier wird der Wert der Variable "titel" eingesetzt --%>
+  <title>${titel} | Bohnenglück</title>
+  <%-- Schriften liegen im Projekt (fonts/, eingebunden in style.css mit @font-face) statt bei Google Fonts:
+       Sonst sendet jeder Seitenaufruf die IP-Adresse des Besuchers an Google – ohne Einwilligung
+       nach einem Urteil des LG München (2022) ein Datenschutzverstoß. --%>
+  <%-- ${pageContext.request.contextPath} = Pfad der Anwendung (z. B. /bohnenglueck).
+       So funktioniert der Link zur CSS-Datei, egal unter welchem Namen die App auf Tomcat läuft. --%>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=${applicationScope.version}">
+</head>
+<body>
+  <header class="header">
+    <nav class="nav container">
+      <a href="index.jsp" class="logo">Bohnenglück</a>
+      <ul>
+        <%-- Bedingungsoperator in EL: (Bedingung) ? (wenn ja) : (wenn nein).
+             Ist seite gleich 'store', bekommt der Link die Klasse "aktiv", sonst keine. --%>
+        <li><a href="index.jsp" class="${seite == 'store' ? 'aktiv' : ''}"><fmt:message key="nav.store" /></a></li>
+        <li><a href="speisekarte.jsp" class="${seite == 'speisekarte' ? 'aktiv' : ''}"><fmt:message key="nav.speisekarte" /></a></li>
+        <li><a href="reservieren.jsp" class="${seite == 'reservieren' ? 'aktiv' : ''}"><fmt:message key="nav.reservieren" /></a></li>
+        <li><a href="shop.jsp" class="${seite == 'shop' ? 'aktiv' : ''}"><fmt:message key="nav.shop" /></a></li>
+        <%-- Das Quiz ist als goldene "Pille" hervorgehoben, damit man es sofort sieht --%>
+        <li><a href="quiz.jsp" class="nav-quiz ${seite == 'quiz' ? 'aktiv' : ''}"><fmt:message key="nav.quiz" /></a></li>
+        <li><a href="workshops.jsp" class="${seite == 'workshops' ? 'aktiv' : ''}"><fmt:message key="nav.workshops" /></a></li>
+        <li><a href="kaffeewissen.jsp" class="${seite == 'kaffeewissen' ? 'aktiv' : ''}"><fmt:message key="nav.kaffeewissen" /></a></li>
+        <li><a href="ueber-uns.jsp" class="${seite == 'ueber-uns' ? 'aktiv' : ''}"><fmt:message key="nav.ueberuns" /></a></li>
+        <li><a href="kontakt.jsp" class="${seite == 'kontakt' ? 'aktiv' : ''}"><fmt:message key="nav.kontakt" /></a></li>
+      </ul>
+      <%-- Rechts: Warenkorb und Kundenkonto. Beides liegt in der Session, also pro Besucher.
+           sessionScope.warenkorb ist leer, solange noch nichts hineingelegt wurde. --%>
+      <div class="nav-extra">
+        <a href="warenkorb.jsp" class="${seite == 'warenkorb' ? 'aktiv' : ''}"><fmt:message key="nav.warenkorb" /><c:if test="${sessionScope.warenkorb.anzahl gt 0}"> <span class="zaehler">${sessionScope.warenkorb.anzahl}</span></c:if></a>
+        <%-- Eingeloggt: Vorname anzeigen, sonst "Anmelden". c:out schützt vor HTML im Namen --%>
+        <a href="konto.jsp" class="${seite == 'konto' ? 'aktiv' : ''}"><c:choose><c:when test="${not empty sessionScope.kunde}"><c:out value="${sessionScope.kunde.vorname}" /></c:when><c:otherwise><fmt:message key="nav.anmelden" /></c:otherwise></c:choose></a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <%-- Kurze Meldung vom Server (z. B. „liegt jetzt im Warenkorb“). Sie wird einmal angezeigt und dann gelöscht. --%>
+    <c:if test="${not empty sessionScope.hinweis}">
+      <div class="container"><p class="flash"><c:out value="${sessionScope.hinweis}" /></p></div>
+      <c:remove var="hinweis" scope="session" />
+    </c:if>

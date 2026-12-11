@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =====================================================================
+     context.xml – Tomcat-Einstellungen nur für DIESE Webanwendung (liegt in der WAR unter META-INF/).
+     Ergänzt die allgemeine Datei apache-tomcat/conf/context.xml (Vorlesung Kap. 7: Konfiguration des Tomcat).
+     ===================================================================== -->
+<Context>
+
+  <!-- 1. Sessions über einen Neustart retten: Beim Herunterfahren schreibt Tomcat alle Sessions
+       (Warenkorb, Login, offene Buchung) serialisiert in work/Catalina/localhost/bohnenglueck/SESSIONS.ser
+       und liest sie beim Start wieder ein. Seit Tomcat 10 standardmäßig aus.
+       Voraussetzung: Alles in der Session ist Serializable (Vorlesung Kap. 2, siehe SerialisierungTest). -->
+  <Manager pathname="SESSIONS.ser" />
+
+  <!-- 2. Datenbank als JNDI-Ressource (Vorlesung Kap. 7, Folie 3: „Namensdienstanbindung (JNDI)“).
+       Tomcat legt den Connection-Pool an und stellt ihn unter dem Namen java:comp/env/jdbc/bohnenglueck
+       bereit. Der Java-Code (db/Datenbank.java) kennt nur diesen Namen – Adresse, Benutzer und Passwort
+       stehen nur hier. Andere Zugangsdaten? Nur diese Datei ändern (nach dem Deployen:
+       apache-tomcat/conf/Catalina/localhost/bohnenglueck.xml), Java bleibt unverändert.
+
+       factory               = Tomcats eigener Pool (tomcat-jdbc)
+       initialSize/maxActive = so viele Verbindungen beim Start / höchstens gleichzeitig
+       testOnBorrow          = vor dem Verleihen prüfen, ob die Verbindung noch lebt (validationQuery)
+       defaultAutoCommit + rollbackOnReturn + ConnectionState:
+                               Nach einer Transaktion (setAutoCommit(false)) kommt jede Verbindung sauber
+                               zurück in den Pool: offene Änderungen werden zurückgenommen, autoCommit
+                               wieder eingeschaltet. Ohne das gingen Änderungen des nächsten Nutzers verloren
+                               (Fehler, der bei den Ablauftests gefunden wurde, siehe Doku 3.5).
+       removeAbandoned       = vergessene Verbindungen nach 60 s zurückholen und im Log melden
+       closeMethod           = beim Beenden der Anwendung alle Verbindungen schließen -->
+  <Resource name="jdbc/bohnenglueck"
+            auth="Container"
+            type="javax.sql.DataSource"
+            factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="jdbc:mysql://localhost:3306/bohnenglueck?characterEncoding=UTF-8&amp;useSSL=false&amp;allowPublicKeyRetrieval=true"
+            username="bohnenglueck"
+            password="bohnenglueck"
+            initialSize="2" maxActive="20" maxIdle="5" minIdle="1" maxWait="5000"
+            testOnBorrow="true" validationQuery="SELECT 1" validationInterval="30000"
+            defaultAutoCommit="true" rollbackOnReturn="true" jdbcInterceptors="ConnectionState"
+            removeAbandoned="true" removeAbandonedTimeout="60" logAbandoned="true"
+            closeMethod="close" />
+</Context>

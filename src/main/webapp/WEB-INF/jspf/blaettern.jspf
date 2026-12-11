@@ -1,0 +1,20 @@
+<%-- =====================================================================
+     blaettern.jspf – Seitennavigation „‹ Zurück · Seite 2 von 5 · Weiter ›“ für lange Listen.
+     Erwartet zwei Variablen:
+       blatt      = ein Objekt der Klasse Seite (aus BuchungDao.seite oder BestellungDao.seite)
+       blattLink  = Adresse ohne Seitennummer, z. B. "bestellungen.jsp?status=versendet&"
+     Die Seitennummer hängt hier als s=… an.
+     ===================================================================== --%>
+<c:if test="${blatt.anzahlSeiten gt 1}">
+  <nav class="blaettern" aria-label="Seiten">
+    <c:choose>
+      <c:when test="${blatt.hatVorherige}"><a href="${blattLink}s=${blatt.nummer - 1}" class="button rahmen klein" rel="prev">‹ Zurück</a></c:when>
+      <c:otherwise><span class="button rahmen klein gesperrt" aria-disabled="true">‹ Zurück</span></c:otherwise>
+    </c:choose>
+    <span class="grau">Seite ${blatt.nummer} von ${blatt.anzahlSeiten}</span>
+    <c:choose>
+      <c:when test="${blatt.hatNaechste}"><a href="${blattLink}s=${blatt.nummer + 1}" class="button rahmen klein" rel="next">Weiter ›</a></c:when>
+      <c:otherwise><span class="button rahmen klein gesperrt" aria-disabled="true">Weiter ›</span></c:otherwise>
+    </c:choose>
+  </nav>
+</c:if>

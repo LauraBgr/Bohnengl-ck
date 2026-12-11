@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- =====================================================================
+     persistence.xml – Konfiguration für JPA (Vorlesung Kap. 10, Folie 22).
+     Eine „Persistence Unit“ beschreibt, welche Entity-Klassen es gibt und welche Datenbank sie nutzen.
+     ===================================================================== -->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+             version="3.2">
+
+  <!-- RESOURCE_LOCAL: Transaktionen steuern wir selbst (begin/commit), denn Tomcat ist kein
+       vollständiger Jakarta-EE-Server mit Transaktionsmanager (Kap. 7, Folie 10). -->
+  <persistence-unit name="bohnenglueck" transaction-type="RESOURCE_LOCAL">
+    <description>Café Bohnenglück – Gutscheine und Newsletter über JPA/Hibernate</description>
+
+    <!-- Dieselbe Datenquelle wie für JDBC: der Connection-Pool aus META-INF/context.xml (JNDI).
+         Anders als im Beispiel der Vorlesung stehen hier deshalb keine Zugangsdaten. -->
+    <non-jta-data-source>java:comp/env/jdbc/bohnenglueck</non-jta-data-source>
+
+    <!-- Nur diese Klassen sind Entities; alle anderen Tabellen laufen weiter über JDBC (Paket db) -->
+    <class>de.bohnenglueck.model.Gutschein</class>
+    <class>de.bohnenglueck.model.NewsletterAbo</class>
+    <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+    <properties>
+      <!-- Die Tabellen legt das SQL-Skript an; Hibernate soll sie NICHT verändern (anders als „update“ in der Vorlesung) -->
+      <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+      <!-- true = die erzeugten SQL-Befehle in logs/catalina.out ausgeben (zum Nachvollziehen) -->
+      <property name="hibernate.show_sql" value="false"/>
+    </properties>
+  </persistence-unit>
+</persistence>

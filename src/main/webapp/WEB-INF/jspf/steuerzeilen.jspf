@@ -1,0 +1,12 @@
+<%-- =====================================================================
+     steuerzeilen.jspf – Tabellenzeilen „enthaltene MwSt.“, nach Steuersätzen getrennt.
+     Wird in Warenkorb, Kasse, Bezahlen und Bestätigung INNERHALB einer <table> eingebunden.
+     Erwartet die Variable steuern = Liste von Steuer.Zeile (z. B. ${korb.steuern} oder ${bestellung.steuern}).
+     Die Preise im Shop sind Bruttopreise; die Zeilen zeigen nur, wie viel Steuer darin steckt.
+     Wertgutscheine (0 %) erscheinen nicht – in ihnen ist keine Steuer enthalten.
+     ===================================================================== --%>
+<c:forEach items="${steuern}" var="st">
+  <c:if test="${st.steuer gt 0}">
+    <tr class="steuer"><td>enthaltene MwSt. ${st.satzText} %</td><td><fmt:formatNumber value="${st.steuer}" type="currency" currencySymbol="€" /></td></tr>
+  </c:if>
+</c:forEach>

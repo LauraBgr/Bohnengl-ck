@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- web.xml: Konfiguration der Webanwendung für Tomcat (Deployment Descriptor) -->
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+  <display-name>Café Bohnenglück</display-name>
+
+  <!-- Einstellungen für alle JSP-Dateien und Fragmente (.jspf) -->
+  <jsp-config>
+    <jsp-property-group>
+      <url-pattern>*.jsp</url-pattern>
+      <url-pattern>*.jspf</url-pattern>
+      <!-- Alle Dateien sind in UTF-8 gespeichert, damit Umlaute funktionieren -->
+      <page-encoding>UTF-8</page-encoding>
+      <!-- Entfernt die leeren Zeilen, die durch JSP-Direktiven im HTML entstehen würden -->
+      <trim-directive-whitespaces>true</trim-directive-whitespaces>
+    </jsp-property-group>
+  </jsp-config>
+
+  <!-- Alle Formulardaten (POST) als UTF-8 lesen, damit Umlaute in Namen und Adressen richtig ankommen.
+       Gilt für JSP-Seiten UND Servlets, man muss es also nicht in jeder Datei einzeln einstellen. -->
+  <request-character-encoding>UTF-8</request-character-encoding>
+  <response-character-encoding>UTF-8</response-character-encoding>
+
+  <!-- Servlet klassisch im Deployment-Deskriptor eintragen (Vorlesung Kap. 6, Folie 10).
+       Die übrigen Servlets nutzen die kürzere Annotation @WebServlet – beides ist gleichwertig.
+       <load-on-startup>: Tomcat lädt das Servlet schon beim Start und ruft init() auf (Folie 6),
+       statt erst beim ersten Aufruf. <init-param> wird in init() mit getInitParameter() gelesen. -->
+  <servlet>
+    <servlet-name>bilder</servlet-name>
+    <servlet-class>de.bohnenglueck.web.BildServlet</servlet-class>
+    <init-param>
+      <param-name>cacheSekunden</param-name>
+      <param-value>604800</param-value>  <!-- eine Woche im Browser zwischenspeichern -->
+    </init-param>
+    <load-on-startup>1</load-on-startup>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>bilder</servlet-name>
+    <url-pattern>/bilder/upload/*</url-pattern>
+  </servlet-mapping>
+
+  <!-- Startseite: Ruft man nur http://localhost:8080/bohnenglueck/ auf, wird index.jsp geladen -->
+  <welcome-file-list>
+    <welcome-file>index.jsp</welcome-file>
+  </welcome-file-list>
+
+  <!-- Sitzungen nur per Cookie verfolgen, damit kein ";jsessionid=..." in den Links auftaucht -->
+  <session-config>
+    <!-- Nach 60 Minuten ohne Klick wird die Sitzung (Warenkorb, Login) gelöscht -->
+    <session-timeout>60</session-timeout>
+    <cookie-config>
+      <!-- http-only: JavaScript kommt nicht an das Session-Cookie heran (Schutz, falls doch mal Code eingeschleust wird) -->
+      <http-only>true</http-only>
+    </cookie-config>
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
+
+  <!-- Eigene Fehlerseite, wenn eine Seite nicht existiert (HTTP-Status 404) -->
+  <!-- HTTPS: Diese web.xml erzwingt KEIN HTTPS, damit die WAR in jedem frisch installierten Tomcat läuft.
+       Die HTTPS-Fassung (gleiche Datei + security-constraint CONFIDENTIAL) liegt in src/main/https/web.xml
+       und wird mit  mvn package -Phttps  nach target/https/bohnenglueck.war gebaut (siehe README). -->
+
+  <!-- Formular ohne gültiges CSRF-Token (siehe CsrfFilter) oder nach abgelaufener Sitzung -->
+  <error-page>
+    <error-code>403</error-code>
+    <location>/403.jsp</location>
+  </error-page>
+  <error-page>
+    <error-code>404</error-code>
+    <location>/404.jsp</location>
+  </error-page>
+
+  <!-- Bei allen anderen Fehlern (z. B. MySQL läuft nicht) eine verständliche Seite statt eines Stacktraces zeigen -->
+  <error-page>
+    <exception-type>java.lang.Throwable</exception-type>
+    <location>/fehler.jsp</location>
+  </error-page>
+  <error-page>
+    <error-code>500</error-code>
+    <location>/fehler.jsp</location>
+  </error-page>
+</web-app>

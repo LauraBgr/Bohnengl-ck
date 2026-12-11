@@ -1,0 +1,67 @@
+<%-- =====================================================================
+     kontaktfelder.jspf – Eingabefelder für Name, E-Mail, Telefon und Adresse.
+     Wird in buchen.jsp, kasse.jsp und konto.jsp eingefügt, damit die Felder überall gleich sind.
+
+     Was in den Feldern steht:
+       1. nach einem Fehler: die Eingabe aus dem abgeschickten Formular (param.xxx)
+       2. sonst: die Daten aus "vorlage" (z. B. das eingeloggte Kundenkonto), falls vorhanden
+     fn:escapeXml wandelt < > " & um, damit eingegebener HTML-Code nicht ausgeführt wird (XSS-Schutz).
+
+     Fehlermeldungen kommen vom Servlet in der Map "fehler" (Feldname → Text).
+     Setzt die Seite ohneEmail = true, fehlt das E-Mail-Feld (beim Ändern der Kontodaten).
+     ===================================================================== --%>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<div class="felder">
+  <div class="feld">
+    <label for="vorname">Vorname</label>
+    <input type="text" id="vorname" name="vorname" required maxlength="60" autocomplete="given-name"
+           value="${fn:escapeXml(empty param.vorname ? vorlage.vorname : param.vorname)}">
+    <c:if test="${not empty fehler.vorname}"><small class="feld-fehler">${fehler.vorname}</small></c:if>
+  </div>
+  <div class="feld">
+    <label for="nachname">Nachname</label>
+    <input type="text" id="nachname" name="nachname" required maxlength="60" autocomplete="family-name"
+           value="${fn:escapeXml(empty param.nachname ? vorlage.nachname : param.nachname)}">
+    <c:if test="${not empty fehler.nachname}"><small class="feld-fehler">${fehler.nachname}</small></c:if>
+  </div>
+  <c:if test="${not ohneEmail}">
+    <div class="feld">
+      <label for="email">E-Mail</label>
+      <input type="email" id="email" name="email" required maxlength="120" autocomplete="email" placeholder="du@beispiel.de"
+             value="${fn:escapeXml(empty param.email ? vorlage.email : param.email)}">
+      <c:if test="${not empty fehler.email}"><small class="feld-fehler">${fehler.email}</small></c:if>
+    </div>
+  </c:if>
+  <div class="feld">
+    <label for="telefon">Telefon</label>
+    <input type="tel" id="telefon" name="telefon" required maxlength="40" autocomplete="tel" placeholder="030 1234567"
+           value="${fn:escapeXml(empty param.telefon ? vorlage.telefon : param.telefon)}">
+    <c:if test="${not empty fehler.telefon}"><small class="feld-fehler">${fehler.telefon}</small></c:if>
+  </div>
+  <%-- Straße breit, Hausnummer schmal (Klassen im CSS, Abschnitt 18) --%>
+  <div class="feld breit">
+    <label for="strasse">Straße</label>
+    <input type="text" id="strasse" name="strasse" required maxlength="100" autocomplete="address-line1"
+           value="${fn:escapeXml(empty param.strasse ? vorlage.strasse : param.strasse)}">
+    <c:if test="${not empty fehler.strasse}"><small class="feld-fehler">${fehler.strasse}</small></c:if>
+  </div>
+  <div class="feld schmal">
+    <label for="hausnummer">Hausnr.</label>
+    <input type="text" id="hausnummer" name="hausnummer" required maxlength="10"
+           value="${fn:escapeXml(empty param.hausnummer ? vorlage.hausnummer : param.hausnummer)}">
+    <c:if test="${not empty fehler.hausnummer}"><small class="feld-fehler">${fehler.hausnummer}</small></c:if>
+  </div>
+  <div class="feld schmal">
+    <label for="plz">PLZ</label>
+    <%-- pattern prüft schon im Browser auf 5 Ziffern; inputmode="numeric" zeigt auf dem Handy die Zahlentastatur --%>
+    <input type="text" id="plz" name="plz" required pattern="[0-9]{5}" inputmode="numeric" maxlength="5" autocomplete="postal-code"
+           value="${fn:escapeXml(empty param.plz ? vorlage.plz : param.plz)}">
+    <c:if test="${not empty fehler.plz}"><small class="feld-fehler">${fehler.plz}</small></c:if>
+  </div>
+  <div class="feld breit">
+    <label for="ort">Ort</label>
+    <input type="text" id="ort" name="ort" required maxlength="60" autocomplete="address-level2"
+           value="${fn:escapeXml(empty param.ort ? vorlage.ort : param.ort)}">
+    <c:if test="${not empty fehler.ort}"><small class="feld-fehler">${fehler.ort}</small></c:if>
+  </div>
+</div>

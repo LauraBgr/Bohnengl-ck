@@ -6,7 +6,7 @@ Inhalt:
   bohnenglueck.sql                     legt die MySQL-Datenbank mit Beispieldaten an
   bohnenglueck-mail.properties.beispiel  Vorlage für den E-Mail-Versand (optional)
   README.md                            ausführliche Anleitung und Beschreibung
-  quellcode/                           Maven-Projekt (pom.xml, src/), falls du selbst bauen willst
+  pom.xml, src/, datenbank/            Maven-Projekt und SQL-Update-Skripte, falls du selbst bauen willst
 
 Die .war-Datei NICHT entpacken – Tomcat macht das selbst.
 
@@ -33,4 +33,4 @@ E-Mail-Bestätigungen (optional):
   aktiv=true setzen, bei erlaubt= nur die eigenen Test-Adressen eintragen, Tomcat neu starten.
   Diese Datei enthält dein Passwort – niemals weitergeben.
 
-Selbst bauen statt WAR: im Ordner quellcode  mvn package  -> target/bohnenglueck.war
+Selbst bauen statt WAR: im Hauptordner  mvn package  -> target/bohnenglueck.war

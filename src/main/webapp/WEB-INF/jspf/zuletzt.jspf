@@ -1,0 +1,19 @@
+<%-- =====================================================================
+     zuletzt.jspf – „Zuletzt angesehen“: die Produkte aus dem Cookie.
+     Die Liste legt der ZuletztAngesehenFilter als Request-Attribut ab (requestScope.zuletztAngesehen).
+     Die JSP liest das Cookie also nicht selbst, sie zeigt nur an (View).
+     Erwartet das Taglib-Präfix b (produktbild.tag).
+     ===================================================================== --%>
+<c:if test="${not empty requestScope.zuletztAngesehen}">
+  <section class="zuletzt" aria-labelledby="zuletzt-titel">
+    <h2 class="kategorie-titel" id="zuletzt-titel"><fmt:message key="zuletzt.titel" /></h2>
+    <div class="zuletzt-liste">
+      <c:forEach items="${requestScope.zuletztAngesehen}" var="z">
+        <a href="produkt.jsp?id=${z.id}" class="karte zuletzt-karte still">
+          <span class="mini-foto"><b:produktbild motiv="${z.motiv}" name="" herkunft="${z.herkunft}" roestgrad="${z.roestgrad}" text="${z.bildText}" /></span>
+          <span><strong><c:out value="${z.name}" /></strong><br><span class="grau klein"><fmt:formatNumber value="${z.preis}" type="currency" currencySymbol="€" /></span></span>
+        </a>
+      </c:forEach>
+    </div>
+  </section>
+</c:if>

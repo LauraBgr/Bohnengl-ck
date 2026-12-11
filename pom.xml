@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pom.xml: Bauplan für Maven. Hier steht, wie das Projekt heißt,
+     welche Bibliotheken es braucht und dass daraus eine .war-Datei für Tomcat wird. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>de.bohnenglueck</groupId>
+  <artifactId>bohnenglueck</artifactId>
+  <version>1.0</version>
+  <!-- war = Web Application Archive, das Paketformat für Webanwendungen auf Tomcat -->
+  <packaging>war</packaging>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>  <!-- Java-Version 17 oder neuer -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- Servlet- und JSP-Schnittstellen. scope "provided" = Tomcat bringt sie schon mit,
+         sie werden nur zum Kompilieren gebraucht und nicht in die .war gepackt. -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- JSTL (JSP Standard Tag Library): Tags wie c:forEach, c:if und fmt:formatNumber.
+         Tomcat bringt JSTL NICHT mit, deshalb wird sie in die .war gepackt. -->
+    <dependency>
+      <groupId>jakarta.servlet.jsp.jstl</groupId>
+      <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+      <version>3.0.0</version>
+      <!-- Die EL-Bibliothek bringt Tomcat selbst mit, deshalb hier ausschließen (sonst doppelt) -->
+      <exclusions>
+        <exclusion>
+          <groupId>jakarta.el</groupId>
+          <artifactId>jakarta.el-api</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.web</groupId>
+      <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+      <version>3.0.1</version>
+    </dependency>
+    <!-- MySQL-Treiber (JDBC): Damit kann Java mit der MySQL-Datenbank sprechen.
+         Kein scope angegeben = "compile": Er wird in die .war gepackt (WEB-INF/lib),
+         man muss also nichts zusätzlich in den Tomcat-Ordner kopieren. -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>9.5.0</version>
+      <!-- protobuf wird nur für die "X DevAPI" von MySQL gebraucht, nicht für normales JDBC.
+           Ausschließen macht die .war-Datei ein paar MB kleiner. -->
+      <exclusions>
+        <exclusion>
+          <groupId>com.google.protobuf</groupId>
+          <artifactId>protobuf-java</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!-- E-Mail-Versand (Jakarta Mail, Umsetzung "Angus Mail"). Tomcat bringt das nicht mit,
+         deshalb wird es in die .war gepackt. Zugangsdaten: siehe util/Mail.java -->
+    <dependency>
+      <groupId>org.eclipse.angus</groupId>
+      <artifactId>angus-mail</artifactId>
+      <version>2.0.3</version>
+    </dependency>
+
+    <!-- REST-Services mit JAX-RS (Jakarta RESTful Web Services), Vorlesung Kap. 9.
+         Tomcat ist „nur“ ein Servlet-Container und bringt JAX-RS nicht mit. Darum packen wir die
+         Referenzimplementierung Jersey in die WAR: Sie registriert sich selbst als Servlet für /api/*.
+         jersey-hk2 = Dependency Injection, die Jersey intern braucht.
+         jersey-media-json-binding = wandelt Java-Objekte automatisch in JSON um (JSON-B mit Yasson). -->
+    <dependency>
+      <groupId>org.glassfish.jersey.containers</groupId>
+      <artifactId>jersey-container-servlet</artifactId>
+      <version>3.1.9</version>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.inject</groupId>
+      <artifactId>jersey-hk2</artifactId>
+      <version>3.1.9</version>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.media</groupId>
+      <artifactId>jersey-media-json-binding</artifactId>
+      <version>3.1.9</version>
+    </dependency>
+
+    <!-- JPA (Jakarta Persistence) mit Hibernate als Implementierung, Vorlesung Kap. 10.
+         Wird für Gutscheine und Newsletter benutzt (Paket jpa), der Rest bleibt bei JDBC –
+         so lassen sich beide Ansätze im selben Projekt vergleichen. -->
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>7.1.4.Final</version>
+    </dependency>
+
+    <!-- PDF-Rechnungen erzeugen (OpenPDF, freie Weiterentwicklung von iText 4) -->
+    <dependency>
+      <groupId>com.github.librepdf</groupId>
+      <artifactId>openpdf</artifactId>
+      <version>2.0.3</version>
+    </dependency>
+
+    <!-- JUnit 5 für automatische Tests (src/test/java). scope "test": nur beim Bauen, nicht in der WAR.
+         Maven führt alle Tests bei jedem "mvn package" aus – schlägt einer fehl, entsteht keine WAR. -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.4</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Name der fertigen Datei: target/bohnenglueck.war -> URL http://localhost:8080/bohnenglueck/ -->
+    <finalName>bohnenglueck</finalName>
+    <plugins>
+      <!-- Führt die JUnit-Tests aus (Phase "test", läuft automatisch vor "package") -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+      </plugin>
+    </plugins>
+  </build>
+
+  <!-- Zweite Fassung der WAR mit HTTPS-Pflicht:  mvn package -Phttps
+       Benutzt src/main/https/web.xml statt der normalen web.xml und legt die WAR nach target/https/,
+       damit die normale Fassung in target/ erhalten bleibt (beide heißen bohnenglueck.war,
+       damit die Adresse /bohnenglueck gleich bleibt). -->
+  <profiles>
+    <profile>
+      <id>https</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-war-plugin</artifactId>
+            <configuration>
+              <webXml>src/main/https/web.xml</webXml>
+              <outputDirectory>${project.build.directory}/https</outputDirectory>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

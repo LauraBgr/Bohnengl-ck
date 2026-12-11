@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="REST-Client" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="de.bohnenglueck.client.ApiClient" />
+    <module name="bohnenglueck" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

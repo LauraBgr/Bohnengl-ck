@@ -1,0 +1,52 @@
+<%-- =====================================================================
+     fuss.jspf – gemeinsamer Seitenfuß für ALLE Seiten.
+     Wird am Ende jeder Seite mit <%@ include file="/WEB-INF/jspf/fuss.jspf" %> eingefügt
+     und schließt die Tags, die in kopf.jspf geöffnet wurden (<main>, <body>, <html>).
+     ===================================================================== --%>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-spalten">
+        <div>
+          <h2><fmt:message key="fuss.entdecken" /></h2>
+          <ul><li><a href="shop.jsp"><fmt:message key="nav.shop" /></a></li><li><a href="quiz.jsp"><fmt:message key="nav.quiz" /></a></li><li><a href="speisekarte.jsp#kaffee"><fmt:message key="fuss.kaffee" /></a></li><li><a href="speisekarte.jsp#fruehstueck"><fmt:message key="fuss.fruehstueck" /></a></li><li><a href="speisekarte.jsp#kuchen"><fmt:message key="fuss.kuchen" /></a></li></ul>
+        </div>
+        <div>
+          <h2>Bohnenglück</h2>
+          <ul><li><a href="ueber-uns.jsp"><fmt:message key="nav.ueberuns" /></a></li><li><a href="ueber-uns.jsp#team"><fmt:message key="fuss.team" /></a></li><li><a href="workshops.jsp"><fmt:message key="nav.workshops" /></a></li><li><a href="kaffeewissen.jsp"><fmt:message key="nav.kaffeewissen" /></a></li></ul>
+        </div>
+        <div>
+          <h2><fmt:message key="fuss.besuch" /></h2>
+          <ul>
+            <li>Röstergasse 12, 10115 Berlin</li>
+            <li><fmt:message key="fuss.woche" /></li>
+            <li><fmt:message key="fuss.wochenende" /></li>
+            <%-- Live-Status: isGeoeffnet() aus der Java-Klasse prüft die aktuelle Uhrzeit.
+                 Die EL schreibt man ohne "is": ${sortiment.geoeffnet} --%>
+            <li><span class="status ${sortiment.geoeffnet ? 'offen' : ''}"><fmt:message key="${sortiment.geoeffnet ? 'fuss.offen' : 'fuss.zu'}" /></span></li>
+          </ul>
+        </div>
+        <div>
+          <h2><fmt:message key="fuss.service" /></h2>
+          <ul><li><a href="konto.jsp"><fmt:message key="fuss.konto" /></a></li><li><a href="kontakt.jsp"><fmt:message key="nav.kontakt" /></a></li><li><a href="impressum.jsp"><fmt:message key="fuss.impressum" /></a></li><li><a href="datenschutz.jsp"><fmt:message key="fuss.datenschutz" /></a></li><li><a href="widerruf.jsp">Widerrufsrecht</a></li><li><a href="admin/index.jsp"><fmt:message key="fuss.intern" /></a></li></ul>
+        </div>
+      </div>
+      <%-- Newsletter-Anmeldung (Double-Opt-in, siehe NewsletterServlet). Absolute Adresse mit contextPath,
+           weil der Footer auch auf Fehlerseiten unter beliebigen Adressen erscheint. --%>
+      <form class="newsletter-form" action="${pageContext.request.contextPath}/newsletter" method="post">
+        <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+        <label for="newsletter-email"><fmt:message key="fuss.newsletter" /></label>
+        <div class="zeile">
+          <input type="email" id="newsletter-email" name="email" required maxlength="120" autocomplete="email" placeholder="du@beispiel.de">
+          <button type="submit" class="button klein"><fmt:message key="fuss.newsletter.anmelden" /></button>
+        </div>
+        <%-- Bei einer Einwilligung (Newsletter) muss man vorher sehen, wo die Datenschutzhinweise stehen --%>
+        <p class="grundpreis">Abmelden jederzeit über den Link in jeder Mail. <a href="datenschutz.jsp">Datenschutz</a></p>
+      </form>
+      <%-- Das Jahr kommt aus Java (getJahr()) und ist dadurch immer aktuell --%>
+      <p class="copyright"><fmt:message key="fuss.copyright"><fmt:param value="${sortiment.jahr}" /></fmt:message></p>
+    </div>
+  </footer>
+</body>
+</html>

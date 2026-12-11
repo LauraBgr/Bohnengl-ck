@@ -1,0 +1,7 @@
+<%-- admin-fuss.jspf – schließt die Tags aus admin-kopf.jspf --%>
+  </main>
+  <footer class="footer">
+    <div class="container"><p class="copyright">Bohnenglück · Interner Bereich für die Geschäftsführung</p></div>
+  </footer>
+</body>
+</html>

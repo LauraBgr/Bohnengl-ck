@@ -1,0 +1,56 @@
+<%-- =====================================================================
+     admin-kopf.jspf – Seitenkopf für den Geschäftsführer-Bereich (Ordner admin/).
+     Eigene Navigation, damit Kunden diese Links nie sehen.
+     Alle Seiten unter admin/ sind durch den AdminFilter geschützt (Login nötig).
+     Erwartet wie kopf.jspf die Variablen titel und seite.
+     ===================================================================== --%>
+<jsp:useBean id="workshops" class="de.bohnenglueck.db.WorkshopDao" scope="application" />
+<jsp:useBean id="buchungen" class="de.bohnenglueck.db.BuchungDao" scope="application" />
+<jsp:useBean id="bestellungen" class="de.bohnenglueck.db.BestellungDao" scope="application" />
+<jsp:useBean id="produkte" class="de.bohnenglueck.db.ProduktDao" scope="application" />
+<jsp:useBean id="gutscheine" class="de.bohnenglueck.db.GutscheinDao" scope="application" />
+<jsp:useBean id="reservierungen" class="de.bohnenglueck.db.ReservierungDao" scope="application" />
+<fmt:setLocale value="de_DE" />
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%-- Suchmaschinen sollen den internen Bereich nicht aufnehmen --%>
+  <meta name="robots" content="noindex">
+  <title>${titel} | Bohnenglück intern</title>
+  <%-- Schriften liegen im Projekt (fonts/, eingebunden in style.css mit @font-face) statt bei Google Fonts:
+       Sonst sendet jeder Seitenaufruf die IP-Adresse des Besuchers an Google – ohne Einwilligung
+       nach einem Urteil des LG München (2022) ein Datenschutzverstoß. --%>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=${applicationScope.version}">
+</head>
+<body class="admin">
+  <header class="header">
+    <nav class="nav container">
+      <a href="index.jsp" class="logo">Bohnenglück <span class="logo-zusatz">intern</span></a>
+      <%-- Navigation nur zeigen, wenn eingeloggt (auf der Login-Seite gibt es sie nicht) --%>
+      <c:if test="${not empty sessionScope.admin}">
+        <ul>
+          <li><a href="index.jsp" class="${seite == 'buchungen' ? 'aktiv' : ''}">Buchungen</a></li>
+          <li><a href="workshops.jsp" class="${seite == 'workshops' ? 'aktiv' : ''}">Workshops &amp; Termine</a></li>
+          <li><a href="bestellungen.jsp" class="${seite == 'bestellungen' ? 'aktiv' : ''}">Bestellungen</a></li>
+          <li><a href="produkte.jsp" class="${seite == 'produkte' ? 'aktiv' : ''}">Produkte</a></li>
+          <li><a href="gutscheine.jsp" class="${seite == 'gutscheine' ? 'aktiv' : ''}">Gutscheine</a></li>
+          <li><a href="reservierungen.jsp" class="${seite == 'reservierungen' ? 'aktiv' : ''}">Reservierungen</a></li>
+          <li><a href="bewertungen.jsp" class="${seite == 'bewertungen' ? 'aktiv' : ''}">Bewertungen</a></li>
+          <li><a href="statistik.jsp" class="${seite == 'statistik' ? 'aktiv' : ''}">Statistik</a></li>
+          <li><a href="../index.jsp">Zur Website</a></li>
+        </ul>
+        <form action="aktion" method="post" class="nav-extra">
+          <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+          <input type="hidden" name="aktion" value="logout">
+          <button type="submit" class="link-button">Abmelden (<c:out value="${sessionScope.admin}" />)</button>
+        </form>
+      </c:if>
+    </nav>
+  </header>
+  <main>
+    <c:if test="${not empty sessionScope.hinweis}">
+      <div class="container"><p class="flash"><c:out value="${sessionScope.hinweis}" /></p></div>
+      <c:remove var="hinweis" scope="session" />
+    </c:if>

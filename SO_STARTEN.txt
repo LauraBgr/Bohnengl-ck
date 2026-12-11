@@ -1,0 +1,36 @@
+Café Bohnenglück – Version 6
+============================
+
+Inhalt:
+  bohnenglueck.war                     fertige Web-App für Tomcat 10.1 (Java 17 oder neuer)
+  bohnenglueck.sql                     legt die MySQL-Datenbank mit Beispieldaten an
+  bohnenglueck-mail.properties.beispiel  Vorlage für den E-Mail-Versand (optional)
+  README.md                            ausführliche Anleitung und Beschreibung
+  quellcode/                           Maven-Projekt (pom.xml, src/), falls du selbst bauen willst
+
+Die .war-Datei NICHT entpacken – Tomcat macht das selbst.
+
+Kurzanleitung (Mac, Ordner entpackt in ~/Downloads/bohnenglueck-v6):
+  1. MySQL installieren:
+       Apple-Chip (M1–M4):  brew install mysql && brew services start mysql
+       Intel-Mac:           Installer von https://dev.mysql.com/downloads/mysql/ (macOS, DMG, x86 64-bit)
+                            – Homebrew müsste MySQL dort stundenlang selbst kompilieren.
+  2. Datenbank anlegen:
+       Homebrew:  mysql -u root < ~/Downloads/bohnenglueck-v6/bohnenglueck.sql
+       Installer: /usr/local/mysql/bin/mysql -u root -p < ~/Downloads/bohnenglueck-v6/bohnenglueck.sql
+  3. WAR in Tomcat kopieren (Pfad zu deinem Tomcat anpassen):
+       cp ~/Downloads/bohnenglueck-v6/bohnenglueck.war ~/Downloads/apache-tomcat-10.1.61/webapps/
+  4. Tomcat starten:      ~/Downloads/apache-tomcat-10.1.61/bin/startup.sh
+  5. Öffnen:              http://localhost:8080/bohnenglueck/
+
+Logins: Admin  http://localhost:8080/bohnenglueck/admin/  admin / bohnenglueck
+        Kunde  demo@bohnenglueck.de / kaffee123
+Testzahlung: Karte 4242 4242 4242 4242, Ablauf 12/30, CVC 123
+
+E-Mail-Bestätigungen (optional):
+  Vorlage nach apache-tomcat-10.1.61/conf/bohnenglueck-mail.properties kopieren,
+  eigene Gmail-Adresse + App-Passwort (https://myaccount.google.com/apppasswords) eintragen,
+  aktiv=true setzen, bei erlaubt= nur die eigenen Test-Adressen eintragen, Tomcat neu starten.
+  Diese Datei enthält dein Passwort – niemals weitergeben.
+
+Selbst bauen statt WAR: im Ordner quellcode  mvn package  -> target/bohnenglueck.war

@@ -1,0 +1,35 @@
+# =====================================================================
+# bohnenglueck-mail.properties – Zugangsdaten für den E-Mail-Versand
+#
+# Diese Datei gehört NICHT in die WAR, sondern in den conf-Ordner von Tomcat:
+#   apache-tomcat-10.1.61/conf/bohnenglueck-mail.properties
+# Nach jeder Änderung Tomcat neu starten (bin/shutdown.sh, dann bin/startup.sh).
+#
+# Gmail: In deinem Google-Konto die Bestätigung in zwei Schritten einschalten,
+# dann unter https://myaccount.google.com/apppasswords ein App-Passwort erstellen
+# (16 Zeichen). Dein normales Gmail-Passwort funktioniert hier NICHT.
+# Diese Datei niemals weitergeben – sie enthält dein Passwort.
+# =====================================================================
+
+# true = Bestätigungen werden wirklich verschickt, false = kein Versand
+aktiv=false
+
+smtp.host=smtp.gmail.com
+smtp.port=587
+# Verschlüsselung (STARTTLS). Nur für lokale Test-Mailserver wie MailHog auf false setzen.
+smtp.starttls=true
+
+# Dein Gmail-Konto (ist auch der Absender) und das App-Passwort ohne Leerzeichen
+benutzer=deine.adresse@gmail.com
+passwort=xxxxxxxxxxxxxxxx
+
+# Name, der beim Empfänger als Absender erscheint
+absendername=Café Bohnenglück
+
+# Nur an diese Adressen werden Mails verschickt (kommagetrennt). @gmail.com erlaubt eine ganze Domain.
+# Leer lassen = an alle Adressen. Zum Testen hier nur deine und die deiner Freunde eintragen.
+erlaubt=deine.adresse@gmail.com, freundin@example.com
+
+# Adresse der Website für den goldenen Button in der Mail („Zu den Workshops“).
+# Leer lassen = kein Button. localhost funktioniert nur auf dem eigenen Rechner.
+seite=
